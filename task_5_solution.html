@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Завдання 5 - jQuery UI гра</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        #mainPage, #gamePage {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        #mainPage.active, #gamePage.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .main-container {
+            text-align: center;
+            background: white;
+            padding: 80px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 56px;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 50px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .game-page {
+            width: 100%;
+            padding: 40px 20px;
+        }
+        
+        .game-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .timer {
+            font-size: 40px;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 120px;
+        }
+        
+        .timer.warning {
+            color: #ff9800;
+            animation: pulse 0.5s infinite;
+        }
+        
+        .timer.danger {
+            color: #f44336;
+            animation: pulse 0.3s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .score {
+            font-size: 22px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .game-field {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 12px;
+            margin: 30px 0;
+            min-height: 350px;
+        }
+        
+        .number-btn {
+            padding: 25px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        
+        .number-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .number-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .number-btn.selected {
+            opacity: 0.3;
+            pointer-events: none;
+            text-decoration: line-through;
+        }
+        
+        .message {
+            text-align: center;
+            font-size: 18px;
+            color: #667eea;
+            margin: 20px 0;
+            min-height: 30px;
+            font-weight: 600;
+        }
+        
+        .message.error {
+            color: #f44336;
+        }
+        
+        .message.success {
+            color: #4caf50;
+        }
+        
+        .game-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .game-over {
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .game-over h2 {
+            color: #667eea;
+            font-size: 42px;
+            margin-bottom: 30px;
+        }
+        
+        .final-score {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+        
+        .ui-dialog-titlebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        }
+        
+        .ui-dialog .ui-dialog-titlebar .ui-dialog-title {
+            color: white !important;
+        }
+        
+        .ui-dialog .ui-dialog-buttonpane button {
+            background: #667eea !important;
+            color: white !important;
+            border: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Головна сторінка -->
+    <div id="mainPage" class="active">
+        <div class="main-container">
+            <h1>Моя друга гра</h1>
+            <button class="start-btn" onclick="startGame()">Почати гру</button>
+        </div>
+    </div>
+
+    <!-- Сторінка гри -->
+    <div id="gamePage" class="game-page">
+        <div class="game-container">
+            <div class="game-header">
+                <div class="timer" id="timer">60</div>
+                <div class="score">Число: <span id="currentNumber">1</span>/20</div>
+            </div>
+            
+            <div class="message" id="message"></div>
+            
+            <div class="game-field" id="gameField"></div>
+            
+            <div style="text-align: center;">
+                <button class="game-btn" onclick="resetGame()">Почати спочатку</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            isRunning: false,
+            currentNumber: 1,
+            timeLeft: 60,
+            selectedNumbers: [],
+            timerInterval: null
+        };
+
+        function startGame() {
+            $('#mainPage').hide();
+            $('#gamePage').show();
+            initializeGame();
+        }
+
+        function initializeGame() {
+            gameState = {
+                isRunning: true,
+                currentNumber: 1,
+                timeLeft: 60,
+                selectedNumbers: [],
+                timerInterval: null
+            };
+            
+            generateGameField();
+            startTimer();
+        }
+
+        function generateGameField() {
+            const gameField = $('#gameField');
+            gameField.empty();
+            
+            // Генеруємо числа від 1 до 20 в випадковому порядку
+            const numbers = [];
+            for (let i = 1; i <= 20; i++) {
+                numbers.push(i);
+            }
+            
+            // Перемішуємо масив
+            for (let i = numbers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+            }
+            
+            // Генеруємо кнопки з різними розмірами і кольорами
+            const fontSizes = [13, 15, 17, 19, 22];
+            const colors = [
+                '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+                '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B88B', '#A9DFBF',
+                '#F48FB1', '#ABEBC6', '#D7BDE2', '#FAD7A0', '#F1948A',
+                '#81C784', '#64B5F6', '#FFD54F', '#E57373', '#4DD0E1'
+            ];
+            
+            numbers.forEach((num, index) => {
+                const btn = $('<button>')
+                    .addClass('number-btn')
+                    .text(num)
+                    .css({
+                        'font-size': fontSizes[num % fontSizes.length] + 'px',
+                        'background-color': colors[index]
+                    })
+                    .click(function() {
+                        selectNumber(num, $(this));
+                    });
+                
+                // Додаємо jQuery UI ефекти
+                gameField.append(btn);
+            });
+            
+            // Анімуємо вхід кнопок
+            $('.number-btn').effect('scale', { percent: 100 }, 300);
+            
+            $('#currentNumber').text(gameState.currentNumber);
+        }
+
+        function selectNumber(num, btn) {
+            if (!gameState.isRunning) return;
+            
+            const message = $('#message');
+            
+            if (num === gameState.currentNumber) {
+                btn.addClass('selected');
+                btn.effect('shake', { distance: 5 }, 200);
+                gameState.selectedNumbers.push(num);
+                gameState.currentNumber++;
+                
+                if (gameState.currentNumber > 20) {
+                    endGame(true);
+                    return;
+                }
+                
+                $('#currentNumber').text(gameState.currentNumber);
+                message.text('✓ Вірно!').removeClass('error').addClass('success');
+                setTimeout(() => message.text(''), 1000);
+            } else {
+                message.text('✗ Неправильне число!').removeClass('success').addClass('error');
+                btn.effect('shake', { distance: 10 }, 200);
+            }
+        }
+
+        function startTimer() {
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                const timer = $('#timer');
+                
+                timer.text(gameState.timeLeft);
+                
+                if (gameState.timeLeft <= 10) {
+                    timer.addClass('warning');
+                }
+                if (gameState.timeLeft <= 5) {
+                    timer.removeClass('warning').addClass('danger');
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function endGame(won) {
+            gameState.isRunning = false;
+            clearInterval(gameState.timerInterval);
+            
+            const gameContainer = $('.game-container');
+            const score = gameState.currentNumber - 1;
+            
+            let resultHTML = '<div class="game-over">';
+            
+            if (won) {
+                resultHTML += '<h2>🎉 Вітаємо!</h2>';
+                resultHTML += '<p class="final-score">Ти вгадав всі 20 чисел!</p>';
+            } else {
+                resultHTML += '<h2>⏱ Час закінчився!</h2>';
+                resultHTML += '<p class="final-score">Ти вгадав ' + score + ' чисел з 20</p>';
+            }
+            
+            resultHTML += '<button class="game-btn" onclick="goToMain()">На головну</button>';
+            resultHTML += '</div>';
+            
+            gameContainer.html(resultHTML);
+        }
+
+        function resetGame() {
+            gameState.isRunning = false;
+            clearInterval(gameState.timerInterval);
+            initializeGame();
+        }
+
+        function goToMain() {
+            gameState.isRunning = false;
+            clearInterval(gameState.timerInterval);
+            $('#gamePage').hide();
+            $('#mainPage').show();
+            
+            // Перебудуємо контейнер гри
+            const gameContainer = $('.game-container');
+            gameContainer.html(`
+                <div class="game-header">
+                    <div class="timer" id="timer">60</div>
+                    <div class="score">Число: <span id="currentNumber">1</span>/20</div>
+                </div>
+                
+                <div class="message" id="message"></div>
+                
+                <div class="game-field" id="gameField"></div>
+                
+                <div style="text-align: center;">
+                    <button class="game-btn" onclick="resetGame()">Почати спочатку</button>
+                </div>
+            `);
+        }
+    </script>
+</body>
+</html>
